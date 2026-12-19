@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yuni738.github.io/ecommerce-sandbox/sitemap.xml

@@ -438,6 +438,8 @@ input[type="range"]::-moz-range-thumb {
 
 /* ---------------- 页脚 ---------------- */
 .foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; font-size: 10.5px; color: #414c63; }
+.foot a { color: #60708c; text-decoration: none; }
+.foot a:hover { color: #3ddc97; }
 
 /* ---------------- Toast ---------------- */
 .toast {
