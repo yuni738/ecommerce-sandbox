@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电商沙盘 · 60 天经营权</title>
+<meta name="description" content="一个能玩的电商经营沙盘：选品、定价、补货、投广告，和竞品抢市场。">
+<meta name="keywords" content="电商模拟,经营游戏,网页游戏,免费小游戏,电商沙盘,模拟经营">
+<meta name="theme-color" content="#070a11">
+<link rel="canonical" href="https://yuni738.github.io/ecommerce-sandbox/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="电商沙盘 · 60 天经营权">
+<meta property="og:description" content="一个打开就能玩的电商经营沙盘：选品、定价、补货、投广告，60 天把一家小店做到行业头部。">
+<meta property="og:url" content="https://yuni738.github.io/ecommerce-sandbox/">
+<meta property="og:image" content="https://yuni738.github.io/ecommerce-sandbox/shots/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">店</div>
+    <div class="brand-text">
+      <strong id="brandName">电商沙盘</strong>
+      <span>60 天经营权</span>
+    </div>
+  </div>
+
+  <div class="top-center">
+    <div class="day-line">
+      <span class="day-pill">第 <b id="dayNum">1</b> 天</span>
+      <span class="day-total">/ 60</span>
+      <span class="day-note" id="dayNote">开局</span>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn icon-btn" id="btnHelp" title="玩法说明">?</button>
+    <button class="btn ghost" id="btnReset">重开</button>
+    <button class="btn ghost" id="btnWeek" title="自动按 3 天覆盖补货，模拟 7 天经营">快进 7 天</button>
+    <button class="btn primary" id="btnNext">结束这一天 <span class="arrow">→</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis">
+    <div class="kpi">
+      <div class="kpi-top"><span>现金</span><i class="dot live"></i></div>
+      <strong id="kpiCash">¥80,000</strong>
+      <small id="kpiCashSub">启动资金</small>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>总资产</span><span class="rank-chip" id="kpiRank">B</span></div>
+      <strong id="kpiAssets">¥164,320</strong>
+      <small id="kpiAssetsSub">现金 + 库存</small>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>昨日净利</span></div>
+      <strong id="kpiProfit">—</strong>
+      <small id="kpiProfitSub">结束第一天后结算</small>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>市场份额</span></div>
+      <strong id="kpiShare">—</strong>
+      <small id="kpiShareSub">按行业 GMV 计算</small>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>口碑</span></div>
+      <strong id="kpiRep">50</strong>
+      <div class="rep-bar"><i id="kpiRepBar"></i></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>团队 / 仓库</span></div>
+      <strong id="kpiOps">Lv.1 / Lv.1</strong>
+      <small id="kpiOpsSub">日固定成本 ¥1,850</small>
+    </div>
+  </section>
+
+  <div class="hint-banner" id="hintBanner">
+    <span class="hint-icon">✦</span>
+    <div class="hint-text" id="hintText">先给货架补货，再定个有毛利的价格。</div>
+    <div class="hint-steps" id="hintSteps"></div>
+    <button class="hint-close" id="hintClose" title="收起">×</button>
+  </div>
+
+  <div class="layout">
+    <section class="col col-main">
+      <div class="card">
+        <header class="card-head">
+          <div>
+            <h2>商品与定价</h2>
+            <p>补货保证履约，定价决定毛利与转化</p>
+          </div>
+          <span class="tag" id="stockTag">库位 42%</span>
+        </header>
+        <div class="product-list" id="productList"></div>
+      </div>
+
+      <div class="card">
+        <header class="card-head">
+          <div><h2>经营账本</h2><p>最近 8 天的明细</p></div>
+          <span class="tag ghost" id="ledgerDays">—</span>
+        </header>
+        <div class="ledger" id="ledger"></div>
+      </div>
+    </section>
+
+    <section class="col col-mid">
+      <div class="card chart-card">
+        <header class="card-head">
+          <div><h2>营收与净利</h2><p id="chartSub">结束第一天后生成趋势</p></div>
+          <div class="legend">
+            <span><i class="swatch rev"></i>营收</span>
+            <span><i class="swatch profit"></i>净利</span>
+          </div>
+        </header>
+        <canvas id="chart" height="220"></canvas>
+      </div>
+
+      <div class="card market-card">
+        <header class="card-head">
+          <div><h2>市场争夺</h2><p>行业每天都在变大，不进则退</p></div>
+        </header>
+        <div class="market-body">
+          <div class="donut-wrap">
+            <div class="donut" id="donut">
+              <div class="donut-hole">
+                <b id="donutPct">—</b>
+                <span>今日预计份额</span>
+              </div>
+            </div>
+            <div class="donut-note" id="marketNote">行业大盘 ¥120,000</div>
+          </div>
+          <div class="rivals" id="rivals"></div>
+        </div>
+        <div class="buffs" id="buffs"></div>
+      </div>
+
+      <div class="card log-card">
+        <header class="card-head">
+          <div><h2>经营动态</h2><p>结算、事件与操作记录</p></div>
+        </header>
+        <div class="logs" id="logs"></div>
+      </div>
+    </section>
+
+    <aside class="col col-side">
+      <div class="card">
+        <header class="card-head">
+          <div><h2>运营投入</h2><p>花出去的每一块钱都要有回音</p></div>
+        </header>
+
+        <div class="ops-block">
+          <div class="ops-line">
+            <span>广告投放</span>
+            <b id="adsVal">¥1,500 / 天</b>
+          </div>
+          <input type="range" id="adsRange" min="0" max="30000" step="500" value="1500">
+          <div class="ops-meta">
+            <span id="adsTraffic">流量份额 +4.0%</span>
+            <span id="adsRatio">占营收 3.6%</span>
+          </div>
+        </div>
+
+        <div class="upgrade">
+          <div class="upgrade-head">
+            <div class="upgrade-icon">👥</div>
+            <div class="upgrade-info">
+              <b>运营团队 <span class="lv">Lv.<i id="teamLv">1</i></span></b>
+              <small>广告效率 +6% / 级 · 退款率下降</small>
+            </div>
+            <button class="btn small" id="btnTeam">升级</button>
+          </div>
+          <div class="pips" id="teamPips"></div>
+        </div>
+
+        <div class="upgrade">
+          <div class="upgrade-head">
+            <div class="upgrade-icon">🏬</div>
+            <div class="upgrade-info">
+              <b>仓库 <span class="lv">Lv.<i id="whLv">1</i></span></b>
+              <small id="whSub">库位 ¥200,000 · 仓储费 2%</small>
+            </div>
+            <button class="btn small" id="btnWh">扩容</button>
+          </div>
+          <div class="pips" id="whPips"></div>
+          <div class="cap-bar"><i id="capBar"></i></div>
+          <div class="cap-text" id="capText">已用 ¥84,320 / ¥200,000</div>
+        </div>
+
+        <div class="fixed-line">
+          <span>今日固定成本</span>
+          <b id="fixedCost">¥1,850</b>
+        </div>
+      </div>
+
+      <div class="card">
+        <header class="card-head">
+          <div><h2>研发与供应链</h2><p>提升商品力，或签下新品类</p></div>
+        </header>
+        <div class="rnd-list" id="rndList"></div>
+      </div>
+
+      <div class="card goal-card">
+        <div class="goal-top">
+          <span>本轮目标</span>
+          <span class="tag" id="goalTag">B 级</span>
+        </div>
+        <strong id="goalAssets">¥164,320</strong>
+        <small>60 天后总资产冲刺 ¥3,500,000 拿下 S 级</small>
+        <div class="goal-bar"><i id="goalBar"></i></div>
+        <div class="goal-tier">
+          <span>C</span><span>B</span><span>A</span><span>S</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span>电商沙盘 · 数值纯属虚构，经营有风险 · 访问 <b id="busuanzi_value_site_pv">—</b> 次</span>
+    <span>进度自动保存在本机浏览器</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="start-layer" id="startLayer">
+  <div class="start-box">
+    <div class="start-kicker">ECOMMERCE SANDBOX</div>
+    <h1>60 天，把一家小店<br><span>做到行业头部。</span></h1>
+    <p class="start-desc">选品、定价、补货、投广告，每天和三位竞品抢流量。总资产决定你的最终评级。</p>
+    <div class="start-feats">
+      <span>📦 四类目选品</span>
+      <span>📈 动态需求</span>
+      <span>🎲 随机事件</span>
+    </div>
+    <label class="start-label" for="shopName">给店铺起个名字</label>
+    <div class="start-form">
+      <input id="shopName" maxlength="14" value="小满严选" autocomplete="off">
+      <button class="btn primary" id="btnStart">开始经营 <span class="arrow">→</span></button>
+    </div>
+    <div class="start-stats">
+      <div><b>¥80,000</b><span>启动资金</span></div>
+      <div><b>4 大类目</b><span>可选商品</span></div>
+      <div><b>60 天</b><span>经营周期</span></div>
+    </div>
+    <div class="start-note">无需登录 · 进度仅保存在本机</div>
+  </div>
+</div>
+
+<div class="modal-layer hidden" id="modalLayer" role="dialog" aria-modal="true" aria-label="弹窗">
+  <div class="modal" id="modal">
+    <button class="modal-x" id="modalX" aria-label="关闭">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
